@@ -1,0 +1,174 @@
+/* ============================================================== */
+/* Sidebar navigation — v2 (sections-led)                         */
+/*                                                                */
+/* The L1 ("Setup", "Apps") items are no longer in the top bar;   */
+/* they are SECTION HEADINGS in the sidebar, with their L2 items  */
+/* listed beneath as clickable nav rows.                          */
+/* ============================================================== */
+
+.sidebar {
+    grid-area: sidebar;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+.sidebar-inner-wrap {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+}
+.sidebar-inner-wrap::-webkit-scrollbar { width: 6px; }
+.sidebar-inner-wrap::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+.sidebar-inner-wrap::-webkit-scrollbar-track { background: transparent; }
+
+/* Collapsed brand */
+html[data-sidebar="collapsed"] .brand-name,
+html[data-sidebar="collapsed"] .brand-version { display: none; }
+html[data-sidebar="collapsed"] .brand {
+    justify-content: center;
+    padding: 0;
+    gap: 0;
+}
+
+.sidebar-toggle {
+    flex: 0 0 auto;
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    padding: 0;
+    background: var(--bg-sidebar);
+    border: 0;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font: inherit;
+    font-size: var(--fs-sm);
+    cursor: pointer;
+    transition: background-color var(--t-fast), color var(--t-fast);
+}
+.sidebar-toggle:hover { background: var(--hover-bg); color: var(--text-strong); }
+.sidebar-toggle:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: -3px;
+}
+.sidebar-toggle .icon { font-size: 14px; }
+
+.sidebar-inner {
+    padding: var(--space-5) var(--space-3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+/* ── Section ──────────────────────────────────────────────────── */
+.nav-section { display: flex; flex-direction: column; gap: var(--space-1); }
+
+.nav-section-title {
+    margin: 0;
+    padding: 0 var(--space-3) var(--space-2);
+    font-size: 11px;
+    font-weight: var(--fw-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.10em;
+    color: var(--text-faint);
+}
+
+.nav-section-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+/* ── Nav item ─────────────────────────────────────────────────── */
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: var(--fs-base);
+    font-weight: var(--fw-medium);
+    transition: background-color var(--t-fast), color var(--t-fast);
+    position: relative;
+}
+.nav-item .icon {
+    font-size: var(--fs-lg);
+    flex: 0 0 auto;
+    opacity: 0.75;
+    transition: opacity var(--t-fast);
+}
+.nav-item:hover {
+    color: var(--text-strong);
+    background: var(--hover-bg);
+}
+.nav-item:hover .icon { opacity: 1; }
+
+.nav-item[aria-current="page"] {
+    color: var(--brand);
+    background: var(--brand-soft);
+    font-weight: var(--fw-semibold);
+    padding-left: calc(var(--space-3) + 8px);
+}
+.nav-item[aria-current="page"] .icon { opacity: 1; }
+/* Left accent on active */
+.nav-item[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 18px;
+    background: var(--brand);
+    border-radius: 2px;
+}
+
+/* ── Collapsed state (data-sidebar="collapsed" + mobile) ──────── */
+[data-sidebar="collapsed"] .sidebar-inner { padding: var(--space-3) var(--space-2); }
+[data-sidebar="collapsed"] .nav-section-title { display: none; }
+[data-sidebar="collapsed"] .nav-item {
+    justify-content: center;
+    padding: var(--space-3);
+    gap: 0;
+}
+[data-sidebar="collapsed"] .nav-item .label { display: none; }
+[data-sidebar="collapsed"] .nav-item[aria-current="page"] { padding-left: var(--space-3); }
+[data-sidebar="collapsed"] .nav-item[aria-current="page"]::before {
+    left: 4px;
+    height: 22px;
+}
+
+/* Section separator when collapsed (since titles are hidden) */
+[data-sidebar="collapsed"] .sidebar-inner { gap: var(--space-2); }
+[data-sidebar="collapsed"] .nav-section + .nav-section {
+    position: relative;
+    padding-top: var(--space-3);
+    margin-top: var(--space-2);
+}
+[data-sidebar="collapsed"] .nav-section + .nav-section::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 22%;
+    right: 22%;
+    height: 1px;
+    background: var(--border-strong);
+    border-radius: 1px;
+}
+
+@media (max-width: 768px) {
+    /* On mobile we DON'T auto-collapse — the expanded sidebar overlays
+       at full width with labels visible (handled in layout.css).
+       Only the explicit collapsed state hides labels. */
+}

@@ -1,0 +1,361 @@
+
+<!-- Stats row -->
+<section>
+    <div class="section-head">
+        <div>
+            <p class="eyebrow">Last 24 hours</p>
+        </div>
+        <div class="row-tight">
+            <div class="btn-group" role="group" aria-label="Time range">
+                <button class="btn" type="button">1h</button>
+                <button class="btn" type="button" aria-pressed="true">24h</button>
+                <button class="btn" type="button">7d</button>
+                <button class="btn" type="button">30d</button>
+            </div>
+            <button class="btn btn-ghost btn-icon-only" type="button" aria-label="Refresh">
+                <span class="icon icon-refresh" aria-hidden="true"></span>
+            </button>
+        </div>
+    </div>
+
+    <div class="grid-stats">
+        <div class="stat">
+            <span class="stat-label">Power now</span>
+            <span class="stat-value"><span class="num">1,284</span><span class="unit">W</span></span>
+            <span class="stat-trend up">↑ 12% vs avg</span>
+        </div>
+        <div class="stat">
+            <span class="stat-label">Energy today</span>
+            <span class="stat-value"><span class="num">18.4</span><span class="unit">kWh</span></span>
+            <span class="stat-trend down">↓ 4% vs yesterday</span>
+        </div>
+        <div class="stat">
+            <span class="stat-label">Solar generated</span>
+            <span class="stat-value"><span class="num">6.2</span><span class="unit">kWh</span></span>
+            <span class="stat-trend muted">— normal</span>
+        </div>
+        <div class="stat">
+            <span class="stat-label">Active feeds</span>
+            <span class="stat-value"><span class="num">24</span><span class="unit">/ 26</span></span>
+            <span class="stat-trend muted">2 idle</span>
+        </div>
+    </div>
+</section>
+
+<!-- Alert -->
+<div class="alert alert-info">
+    <span class="alert-icon"><span class="icon icon-info" aria-hidden="true"></span></span>
+    <div>
+        <p class="alert-title">Schema update available</p>
+        <p class="alert-body">Two feeds use the legacy <span class="mono">PHPTIMESERIES</span> engine. Migrating to <span class="mono">PHPFINA</span> reduces disk use by ≈70%.</p>
+    </div>
+</div>
+
+<!-- Feeds table -->
+<section class="table-card">
+    <div class="table-toolbar">
+        <div class="input-with-icon">
+            <span class="icon icon-search" aria-hidden="true"></span>
+            <input class="input" type="search" placeholder="Search feeds…" aria-label="Search feeds">
+        </div>
+        <div class="row-tight">
+            <label class="check">
+                <input type="checkbox"> Show inactive
+            </label>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn btn-ghost" type="button">
+            <span class="icon icon-download" aria-hidden="true"></span>
+            Export
+        </button>
+        <button class="btn btn-primary" type="button">
+            <span class="icon icon-plus" aria-hidden="true"></span>
+            New feed
+        </button>
+    </div>
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th style="width:32px"><label class="check" aria-label="Select all"><input type="checkbox"></label></th>
+                    <th><span class="th-sort" aria-sort="ascending">Name</span></th>
+                    <th>Tag</th>
+                    <th>Engine</th>
+                    <th class="num"><span class="th-sort">Value</span></th>
+                    <th class="num"><span class="th-sort">Size</span></th>
+                    <th>Status</th>
+                    <th><span class="th-sort">Updated</span></th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><label class="check"><input type="checkbox"></label></td>
+                    <td><strong>house_power</strong></td>
+                    <td><span class="badge-plain">power</span></td>
+                    <td><span class="mono muted">PHPFINA</span></td>
+                    <td class="num">1,284 W</td>
+                    <td class="num muted">8.4 MB</td>
+                    <td><span class="badge badge-ok">live</span></td>
+                    <td class="muted">2s ago</td>
+                    <td><div class="actions">
+                        <button class="btn btn-ghost btn-sm btn-icon-only" aria-label="Edit"><span class="icon icon-edit"></span></button>
+                        <button class="btn btn-ghost btn-sm btn-icon-only" aria-label="Delete"><span class="icon icon-trash"></span></button>
+                    </div></td>
+                </tr>
+                <tr>
+                    <td><label class="check"><input type="checkbox"></label></td>
+                    <td><strong>solar_pv</strong></td>
+                    <td><span class="badge-plain">solar</span></td>
+                    <td><span class="mono muted">PHPFINA</span></td>
+                    <td class="num">412 W</td>
+                    <td class="num muted">8.4 MB</td>
+                    <td><span class="badge badge-ok">live</span></td>
+                    <td class="muted">2s ago</td>
+                    <td><div class="actions">
+                        <button class="btn btn-ghost btn-sm btn-icon-only" aria-label="Edit"><span class="icon icon-edit"></span></button>
+                        <button class="btn btn-ghost btn-sm btn-icon-only" aria-label="Delete"><span class="icon icon-trash"></span></button>
+                    </div></td>
+                </tr>
+                <tr>
+                    <td><label class="check"><input type="checkbox"></label></td>
+                    <td><strong>kitchen_temp</strong></td>
+                    <td><span class="badge-plain">temp</span></td>
+                    <td><span class="mono muted">PHPFINA</span></td>
+                    <td class="num">21.4 °C</td>
+                    <td class="num muted">2.1 MB</td>
+                    <td><span class="badge badge-ok">live</span></td>
+                    <td class="muted">14s ago</td>
+                    <td><div class="actions">
+                        <button class="btn btn-ghost btn-sm btn-icon-only" aria-label="Edit"><span class="icon icon-edit"></span></button>
+                        <button class="btn btn-ghost btn-sm btn-icon-only" aria-label="Delete"><span class="icon icon-trash"></span></button>
+                    </div></td>
+                </tr>
+                <tr>
+                    <td><label class="check"><input type="checkbox"></label></td>
+                    <td><strong>battery_soc</strong></td>
+                    <td><span class="badge-plain">battery</span></td>
+                    <td><span class="mono muted">PHPFINA</span></td>
+                    <td class="num">78 %</td>
+                    <td class="num muted">8.4 MB</td>
+                    <td><span class="badge badge-warn">stale</span></td>
+                    <td class="muted">12m ago</td>
+                    <td><div class="actions">
+                        <button class="btn btn-ghost btn-sm btn-icon-only" aria-label="Edit"><span class="icon icon-edit"></span></button>
+                        <button class="btn btn-ghost btn-sm btn-icon-only" aria-label="Delete"><span class="icon icon-trash"></span></button>
+                    </div></td>
+                </tr>
+                <tr>
+                    <td><label class="check"><input type="checkbox"></label></td>
+                    <td><strong>grid_import</strong></td>
+                    <td><span class="badge-plain">power</span></td>
+                    <td><span class="mono muted">PHPTIMESERIES</span></td>
+                    <td class="num">872 W</td>
+                    <td class="num muted">28.1 MB</td>
+                    <td><span class="badge badge-info">legacy</span></td>
+                    <td class="muted">3s ago</td>
+                    <td><div class="actions">
+                        <button class="btn btn-ghost btn-sm btn-icon-only" aria-label="Edit"><span class="icon icon-edit"></span></button>
+                        <button class="btn btn-ghost btn-sm btn-icon-only" aria-label="Delete"><span class="icon icon-trash"></span></button>
+                    </div></td>
+                </tr>
+                <tr>
+                    <td><label class="check"><input type="checkbox"></label></td>
+                    <td><strong>heatpump_cop</strong></td>
+                    <td><span class="badge-plain">hp</span></td>
+                    <td><span class="mono muted">PHPFINA</span></td>
+                    <td class="num muted">—</td>
+                    <td class="num muted">0.4 MB</td>
+                    <td><span class="badge badge-error">error</span></td>
+                    <td class="muted">3h ago</td>
+                    <td><div class="actions">
+                        <button class="btn btn-ghost btn-sm btn-icon-only" aria-label="Edit"><span class="icon icon-edit"></span></button>
+                        <button class="btn btn-ghost btn-sm btn-icon-only" aria-label="Delete"><span class="icon icon-trash"></span></button>
+                    </div></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Two-column: Form + Details -->
+<section class="grid-2col">
+    <div class="card">
+        <div class="card-head">
+            <h3 class="h3">Create feed</h3>
+            <span class="badge badge-info">draft</span>
+        </div>
+        <div class="card-body">
+            <div class="section-stack" style="gap:14px">
+                <div class="field">
+                    <label class="field-label" for="f-name">Name</label>
+                    <input class="input" id="f-name" type="text" placeholder="e.g. living_room_temp" value="office_power">
+                    <span class="field-hint">Lowercase, underscores, no spaces.</span>
+                </div>
+                <div class="grid-2col">
+                    <div class="field">
+                        <label class="field-label" for="f-tag">Tag</label>
+                        <select class="select" id="f-tag">
+                            <option>power</option><option>solar</option>
+                            <option>temp</option><option>battery</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="f-engine">Engine</label>
+                        <select class="select" id="f-engine">
+                            <option>PHPFINA</option><option>PHPTIMESERIES</option>
+                            <option>VIRTUAL</option><option>MYSQL</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="field">
+                    <label class="field-label">Interval</label>
+                    <div class="input-group">
+                        <input class="input" type="number" value="10" min="1">
+                        <button class="btn btn-secondary" type="button">seconds</button>
+                    </div>
+                </div>
+                <div class="field">
+                    <span class="field-label">Options</span>
+                    <div class="row-tight" style="gap:14px">
+                        <label class="check"><input type="checkbox" checked> Public</label>
+                        <label class="check"><input type="checkbox"> Daily KPIs</label>
+                        <label class="switch">
+                            <input type="checkbox" checked>
+                            <span class="switch-track"></span>
+                            <span>Enabled</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="field">
+                    <span class="field-label">Aggregation</span>
+                    <div class="row-tight" style="gap:14px">
+                        <label class="check"><input type="radio" name="agg" checked> Mean</label>
+                        <label class="check"><input type="radio" name="agg"> Sum</label>
+                        <label class="check"><input type="radio" name="agg"> Max</label>
+                    </div>
+                </div>
+                <div class="field">
+                    <label class="field-label" for="f-notes">Notes</label>
+                    <textarea class="textarea" id="f-notes" placeholder="Optional description…">CT clamp on the office consumer unit. Logging since 2024-03-14.</textarea>
+                </div>
+            </div>
+        </div>
+        <div class="card-foot">
+            <button class="btn btn-ghost" type="button">Cancel</button>
+            <button class="btn btn-secondary" type="button">Save draft</button>
+            <button class="btn btn-primary" type="button">Create feed</button>
+        </div>
+    </div>
+
+    <div class="section-stack">
+        <div class="card">
+            <div class="card-head">
+                <h3 class="h3">Feed details</h3>
+                <span class="badge badge-ok">live</span>
+            </div>
+            <div class="card-body">
+                <dl class="dl">
+                    <dt>ID</dt>             <dd class="mono">#142</dd>
+                    <dt>Engine</dt>         <dd>PHPFINA</dd>
+                    <dt>Interval</dt>       <dd>10 s</dd>
+                    <dt>Datapoints</dt>     <dd>8,640,221</dd>
+                    <dt>Disk usage</dt>     <dd>8.4 MB</dd>
+                    <dt>First entry</dt>    <dd>2024-03-14 09:21</dd>
+                    <dt>Last entry</dt>     <dd>2 seconds ago</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="alert alert-warn">
+            <span class="alert-icon"><span class="icon icon-alert" aria-hidden="true"></span></span>
+            <div>
+                <p class="alert-title">Gaps detected</p>
+                <p class="alert-body">3 logging gaps in the last 7 days. Total downtime: 14 minutes.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-head">
+                <h3 class="h3">Recent activity</h3>
+                <a class="btn btn-ghost btn-sm" href="#">View log</a>
+            </div>
+            <div class="card-body">
+                <ul class="list-clean">
+                    <li>10:42 — <strong>kitchen_temp</strong> reading <span class="mono">21.4°C</span></li>
+                    <li>10:41 — <strong>battery_soc</strong> dropped below 80%</li>
+                    <li>10:32 — Feed <strong>office_power</strong> created</li>
+                    <li>09:58 — Schedule “nightly export” completed</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Typography sample -->
+<section>
+    <p class="eyebrow">Type system</p>
+    <h2 class="h2" style="margin-bottom:14px">Headings &amp; text</h2>
+    <div class="card">
+        <div class="card-body section-stack" style="gap:18px">
+            <div>
+                <h1 class="h1">H1 — Page title</h1>
+                <p class="muted">28px / semibold / -0.02em — used sparingly for top-of-page titles.</p>
+            </div>
+            <div>
+                <h2 class="h2">H2 — Section heading</h2>
+                <p class="muted">24px / semibold — marks major content sections.</p>
+            </div>
+            <div>
+                <h3 class="h3">H3 — Card title</h3>
+                <p class="muted">20px / semibold — used in card headers and sub-sections.</p>
+            </div>
+            <div>
+                <h4 class="h4">H4 — Inline heading</h4>
+                <p class="muted">16px / semibold — for grouping within a card body.</p>
+            </div>
+            <div>
+                <p>Body text. Feeds are time-series streams — each one a sequence of
+                    <em>(timestamp, value)</em> pairs stored efficiently on disk. The
+                    default <code class="mono">PHPFINA</code> engine is a fixed-interval
+                    binary file: 4 bytes per datapoint, predictable seek time.</p>
+                <p class="muted">Secondary paragraph in muted tone for supplementary information.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Button gallery -->
+<section>
+    <p class="eyebrow">Controls</p>
+    <h2 class="h2" style="margin-bottom:14px">Buttons</h2>
+    <div class="card">
+        <div class="card-body section-stack" style="gap:18px">
+            <div class="row">
+                <button class="btn btn-primary">Primary</button>
+                <button class="btn btn-secondary">Secondary</button>
+                <button class="btn btn-ghost">Ghost</button>
+                <button class="btn btn-danger">Danger</button>
+                <button class="btn btn-primary" disabled>Disabled</button>
+            </div>
+            <div class="row">
+                <button class="btn btn-primary btn-lg"><span class="icon icon-plus"></span> New feed</button>
+                <button class="btn btn-primary"><span class="icon icon-plus"></span> New feed</button>
+                <button class="btn btn-primary btn-sm"><span class="icon icon-plus"></span> New feed</button>
+            </div>
+            <div class="row">
+                <button class="btn btn-ghost btn-icon-only" aria-label="Edit"><span class="icon icon-edit"></span></button>
+                <button class="btn btn-secondary btn-icon-only" aria-label="Refresh"><span class="icon icon-refresh"></span></button>
+                <button class="btn btn-danger btn-icon-only" aria-label="Delete"><span class="icon icon-trash"></span></button>
+            </div>
+            <div class="row">
+                <span class="badge badge-ok">live</span>
+                <span class="badge badge-warn">stale</span>
+                <span class="badge badge-error">error</span>
+                <span class="badge badge-info">legacy</span>
+                <span class="badge badge-muted">idle</span>
+                <span class="badge-plain">v12.0.4</span>
+            </div>
+        </div>
+    </div>
+</section>

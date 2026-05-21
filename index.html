@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emoncms — v2 sidebar layout</title>
+
+    <link rel="stylesheet" href="css/tokens.css?v=1">
+    <link rel="stylesheet" href="css/icons.css?v=3">
+    <link rel="stylesheet" href="css/layout.css?v=3">
+    <link rel="stylesheet" href="css/nav.css?v=1">
+    <link rel="stylesheet" href="css/components.css?v=1">
+    <link rel="stylesheet" href="css/tweaks.css?v=1">
+
+    <script>
+        // ── Tweakable defaults (persisted by host on edit) ──────
+        window.__TWEAKS__ = /*EDITMODE-BEGIN*/{
+          "brand": "normal",
+          "topBar": "split"
+        }/*EDITMODE-END*/;
+    </script>
+</head>
+<body>
+    <div class="app">
+
+        <!-- Brand zone (top-left, signature blue) -->
+        <!-- Brand zone (top-left, signature blue) — cycles sidebar through all 3 modes -->
+        <button class="brand" type="button" data-sidebar-brand-toggle aria-label="Toggle sidebar">
+            <span class="brand-icon">
+                <span class="icon icon-gauge" aria-hidden="true"></span>
+            </span>
+            <span class="brand-name">Emoncms</span>
+            <span class="brand-version"><span class="icon icon-arrow-left-from-line" aria-hidden="true"></span></span>
+        </button>
+
+        <!-- Top bar: page title + utility -->
+        <header class="header">
+            <!-- Hamburger: only visible when sidebar is fully hidden -->
+            <button class="icon-btn header-sidebar-open"
+                    type="button"
+                    data-sidebar-toggle
+                    aria-label="Open sidebar">
+                <span class="icon icon-panel-left" aria-hidden="true"></span>
+            </button>
+
+            <div class="page-title-group">
+                <!--<span class="page-crumb" data-page-crumb>Setup</span>
+                <span class="page-crumb-sep" aria-hidden="true">/</span>-->
+                <h1 class="page-title" data-page-title>Feeds</h1>
+            </div>
+
+            <div class="header-utility">
+                <button class="icon-btn"
+                        type="button"
+                        data-tweaks-toggle
+                        aria-label="Design tweaks">
+                    <span class="icon icon-sliders" aria-hidden="true"></span>
+                </button>
+                <button class="icon-btn"
+                        type="button"
+                        data-colormode-toggle
+                        aria-label="Toggle colour mode"
+                        aria-pressed="false">
+                    <span class="icon icon-sun" data-colormode-icon aria-hidden="true"></span>
+                </button>
+                <div class="dropdown" data-open="false">
+                    <a class="avatar"
+                       href="#"
+                       data-dropdown-toggle
+                       aria-haspopup="menu"
+                       aria-label="User menu">U</a>
+                    <ul class="dropdown-menu" role="menu">
+                        <li role="none"><a role="menuitem" href="#"><span class="icon icon-user" aria-hidden="true"></span> My Account</a></li>
+                        <li role="none" class="dropdown-divider" aria-hidden="true"></li>
+                        <li role="none"><a role="menuitem" href="#"><span class="icon icon-logout" aria-hidden="true"></span> Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <!-- Sidebar with section-headings -->
+        <aside class="sidebar" aria-label="Primary navigation">
+            <div class="sidebar-inner-wrap">
+                <nav class="sidebar-inner"></nav>
+            </div>
+            <button class="sidebar-toggle"
+                    type="button"
+                    data-sidebar-toggle
+                    aria-label="Toggle sidebar">
+                <span class="icon" data-sidebar-toggle-icon aria-hidden="true"></span>
+            </button>
+        </aside>
+
+        <!-- Content -->
+        <main class="content">
+            <div class="page" id="page-content"></div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            Powered by
+            <a href="https://openenergymonitor.org" target="_blank" rel="noopener">OpenEnergyMonitor.org</a>
+            <span class="version-pill">v12.0.0</span>
+            <span class="sep">·</span>
+        </footer>
+
+    </div>
+
+    <script src="js/vue.global.prod-3.5.22.min.js"></script>
+    <script src="js/app.js?v=1"></script>
+    <script src="js/nav.js?v=2"></script>
+    <script src="js/tweaks.js?v=2"></script>
+    <script>
+        function loadPage(file) {
+            fetch(file)
+                .then(r => r.text())
+                .then(html => {
+                    const el = document.getElementById('page-content');
+                    el.innerHTML = html;
+                    // scripts in innerHTML don't auto-execute — re-run them
+                    el.querySelectorAll('script').forEach(old => {
+                        const s = document.createElement('script');
+                        s.textContent = old.textContent;
+                        document.head.appendChild(s);
+                        old.remove();
+                    });
+                });
+        }
+        loadPage('feeds.html');
+
+        window.path = '';
+        window.q    = 'feed/view';
+
+        menu.init({
+            setup: {
+                name: 'Setup', order: 1, icon: 'menu', default: 'feed/view',
+                l2: {
+                    input:       { name: 'Inputs',       href: 'input/view',    order: 1, icon: 'input' },
+                    feed:        { name: 'Feeds',        href: 'feed/view',     order: 2, icon: 'format_list_bulleted', file: 'feeds.html' },
+                    graph:       { name: 'Graphs',       href: 'graph',         order: 3, icon: 'show_chart' },
+                    device:      { name: 'Devices',      href: 'device/view',   order: 4, icon: 'device' },
+                    postprocess: { name: 'Post Process', href: 'postprocess',   order: 5, icon: 'spinner11' },
+                    examples:    { name: 'Examples',      href: 'examples',      order: 6, icon: 'school', file: 'example.html' }
+                }
+            },
+            app: {
+                name: 'Apps', order: 2, icon: 'apps', default: 'app/view',
+                l2: {
+                    list: { name: 'List', href: 'app/list', order: 1, icon: 'format_list_bulleted' },
+                    new:  { name: 'New',  href: 'app/new',  order: 2, icon: 'plus' }
+                }
+            }
+        }, 'U');
+    </script>
+</body>
+</html>

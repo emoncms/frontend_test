@@ -1,0 +1,391 @@
+/* ============================================================== */
+/* Layout — v2 (sidebar-led grid)                                 */
+/*                                                                */
+/*  +---------+-------------------------+                         */
+/*  | brand   | top-bar (page title)    |   row 1                 */
+/*  +---------+-------------------------+                         */
+/*  | sidebar | content                 |   row 2                 */
+/*  +---------+-------------------------+                         */
+/*  | footer (spans full width)         |   row 3                 */
+/*  +-----------------------------------+                         */
+/* ============================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    font-size: var(--fs-base);
+    font-weight: var(--fw-regular);
+    line-height: var(--lh-base);
+    color: var(--text);
+    background: var(--bg-body);
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* ── Grid shell ───────────────────────────────────────────────── */
+/* `--sidebar-current-w` is the LIVE sidebar column width.        */
+/* It tracks the [data-sidebar] state on <html> and animates.     */
+.app {
+    --sidebar-current-w: var(--sidebar-w);
+    height: 100vh;
+    display: grid;
+    grid-template-columns: var(--sidebar-current-w) 1fr;
+    grid-template-rows: var(--top-bar-h) 1fr var(--footer-h);
+    grid-template-areas:
+        "brand   header"
+        "sidebar content"
+        "footer  footer";
+    transition: grid-template-columns var(--t-slow) var(--ease-out);
+}
+
+/* State-driven column widths */
+html[data-sidebar="expanded"]  .app { --sidebar-current-w: var(--sidebar-w); }
+html[data-sidebar="collapsed"] .app { --sidebar-current-w: var(--sidebar-w-collapsed); }
+html[data-sidebar="hidden"]    .app { --sidebar-current-w: 0; }
+
+/* When hidden: sidebar and brand disappear entirely; header spans full width */
+html[data-sidebar="hidden"] .sidebar { display: none; }
+html[data-sidebar="hidden"] .brand   { display: none; }
+html[data-sidebar="hidden"] .app {
+    grid-template-columns: 0 1fr;
+}
+
+/* ── Hamburger (header, sidebar-open trigger) ─────────────────── */
+/* Visible ONLY when the sidebar is fully hidden                   */
+html .header-sidebar-open { display: none; }
+html[data-sidebar="hidden"] .header-sidebar-open { display: inline-flex; }
+
+/* ── Brand zone (top-left, signature blue) ────────────────────── */
+.brand {
+    grid-area: brand;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0 var(--space-5);
+    background: var(--brand);
+    color: var(--brand-fg);
+    text-decoration: none;
+    border: 0;
+    font: inherit;
+    cursor: pointer;
+    user-select: none;
+    overflow: hidden;
+    white-space: nowrap;
+}
+.brand:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -3px;
+}
+.brand-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-md);
+    background: rgb(255 255 255 / 0.18);
+}
+.brand-icon .icon { font-size: 1.25rem; }
+.brand-name {
+    font-size: var(--fs-xl);
+    font-weight: var(--fw-semibold);
+    letter-spacing: -0.01em;
+}
+.brand-version {
+    margin-left: auto;
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-medium);
+    opacity: 0.75;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    background: rgb(0 0 0 / 0.18);
+}
+
+/* ── Top bar (right of brand) ─────────────────────────────────── */
+.header {
+    grid-area: header;
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: 0 var(--space-5) 0 var(--space-6);
+    background: var(--bg-body);
+    border-bottom: 1px solid var(--border);
+}
+
+.page-title-group {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    min-width: 0;
+}
+.page-crumb {
+    margin: 0;
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+.page-crumb-sep {
+    color: var(--text-faint);
+    font-size: var(--fs-sm);
+    user-select: none;
+}
+.page-title {
+    margin: 0;
+    font-size: var(--fs-md);
+    font-weight: var(--fw-semibold);
+    color: var(--text-strong);
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ── Top bar coverage modes ───────────────────────────────────── */
+/* Default: brand block only (blue in top-left, neutral header)    */
+/* [data-top-bar="full"]   — entire top bar is brand blue          */
+/* [data-top-bar="accent"] — neutral top bar with a 2px blue rule  */
+[data-top-bar="full"] .header {
+    background: var(--brand);
+    border-bottom-color: var(--brand-strong);
+}
+[data-top-bar="full"] .header .page-crumb,
+[data-top-bar="full"] .header .page-crumb-sep { color: rgb(255 255 255 / 0.70); }
+[data-top-bar="full"] .header .page-title { color: #fff; }
+[data-top-bar="full"] .icon-btn { color: rgb(255 255 255 / 0.85); }
+[data-top-bar="full"] .icon-btn:hover { background: rgb(255 255 255 / 0.15); color: #fff; }
+[data-top-bar="full"] .avatar {
+    background: rgb(255 255 255 / 0.20);
+    color: #fff;
+}
+[data-top-bar="full"] .avatar:hover { background: rgb(255 255 255 / 0.32); }
+[data-top-bar="full"] .brand { box-shadow: 1px 0 0 rgb(255 255 255 / 0.18); }
+
+[data-top-bar="accent"] .header { border-bottom: 2px solid var(--brand); }
+[data-top-bar="accent"] .brand {
+    background: transparent;
+    color: var(--text-strong);
+    border-right: 1px solid var(--border);
+}
+[data-top-bar="accent"] .brand-icon { background: var(--brand-soft); color: var(--brand); }
+[data-top-bar="accent"] .brand-version {
+    background: var(--hover-bg);
+    color: var(--text-muted);
+}
+
+/* [data-top-bar="split"] — two-tone: brand zone darker, header lighter */
+[data-top-bar="split"] .brand {
+    background: var(--brand-strong);
+    box-shadow: 1px 0 0 rgb(0 0 0 / 0.18);
+}
+[data-top-bar="split"] .header {
+    background: var(--brand);
+    border-bottom-color: var(--brand-strong);
+}
+[data-top-bar="split"] .header .page-crumb,
+[data-top-bar="split"] .header .page-crumb-sep { color: rgb(255 255 255 / 0.72); }
+[data-top-bar="split"] .header .page-title { color: #fff; }
+[data-top-bar="split"] .icon-btn { color: rgb(255 255 255 / 0.85); }
+[data-top-bar="split"] .icon-btn:hover { background: rgb(255 255 255 / 0.15); color: #fff; }
+[data-top-bar="split"] .avatar {
+    background: rgb(255 255 255 / 0.20);
+    color: #fff;
+}
+[data-top-bar="split"] .avatar:hover { background: rgb(255 255 255 / 0.32); }
+
+.header-utility {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+/* ── Content ──────────────────────────────────────────────────── */
+.content {
+    grid-area: content;
+    padding: 1.0rem 2rem 2rem 2rem;
+    overflow: auto;
+}
+
+/* ── Footer ───────────────────────────────────────────────────── */
+.footer {
+    grid-area: footer;
+    height: var(--footer-h);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-medium);
+    color: var(--text-muted);
+    background: var(--bg-body);
+    border-top: 1px solid var(--border);
+}
+.footer a { color: var(--text); text-decoration: none; }
+.footer a:hover { color: var(--brand); text-decoration: underline; }
+.footer .sep { opacity: 0.4; }
+.footer .version-pill {
+    margin-left: var(--space-2);
+    padding: 2px var(--space-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-full);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+/* ── Small icon button (utility) ──────────────────────────────── */
+.icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-md);
+    color: var(--text-muted);
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color var(--t-fast), color var(--t-fast);
+}
+.icon-btn:hover { background: var(--hover-bg); color: var(--text-strong); }
+.icon-btn:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+}
+.icon-btn .icon { font-size: var(--fs-md); }
+
+[data-colormode-icon] { transition: transform var(--t-slow) var(--ease-out); }
+.icon-btn:hover [data-colormode-icon] { transform: rotate(20deg); }
+
+/* ── Avatar (dropdown trigger) ────────────────────────────────── */
+.avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius-full);
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: var(--fs-md);
+    font-weight: var(--fw-semibold);
+    text-decoration: none;
+    transition: background-color var(--t-fast);
+}
+.avatar:hover { background: var(--brand); color: var(--brand-fg); }
+
+/* ── Dropdown ─────────────────────────────────────────────────── */
+.dropdown { position: relative; display: inline-flex; }
+
+.dropdown-menu {
+    position: absolute;
+    top: calc(100% + var(--space-1));
+    right: 0;
+    z-index: 1002;
+    min-width: 12rem;
+    margin: 0;
+    padding: var(--space-1);
+    list-style: none;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-popover);
+    opacity: 0;
+    transform: translateY(-4px);
+    pointer-events: none;
+    transition: opacity var(--t-fast), transform var(--t-fast);
+}
+.dropdown[data-open="true"] .dropdown-menu {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+.dropdown-menu a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--fs-sm);
+    color: var(--text);
+    text-decoration: none;
+    white-space: nowrap;
+    border-radius: var(--radius-sm);
+    transition: background-color var(--t-fast), color var(--t-fast);
+}
+.dropdown-menu a:hover { background: var(--hover-bg); color: var(--text-strong); }
+.dropdown-divider {
+    height: 1px;
+    margin: var(--space-1) 0;
+    background: var(--border);
+}
+
+/* ── Typography utilities for content ─────────────────────────── */
+.lede {
+    margin: 0;
+    color: var(--text-muted);
+    max-width: 60ch;
+    text-wrap: pretty;
+}
+
+/* ── Responsive: mobile overlay sidebar ──────────────────────── */
+/* On small screens, the "expanded" sidebar OVERLAYS the content   */
+/* at full width with labels (it doesn't shrink to icon-rail mode). */
+/* Underneath, the page lays out as if the sidebar is hidden.       */
+@media (max-width: 768px) {
+    html[data-sidebar="expanded"] .app {
+        grid-template-areas:
+            "brand   header"
+            "content content"
+            "footer  footer";
+        --sidebar-current-w: var(--sidebar-w-collapsed);
+    }
+    html[data-sidebar="expanded"] .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: var(--sidebar-w);
+        z-index: 200;
+        box-shadow: var(--shadow-popover);
+    }
+    html[data-sidebar="expanded"] .brand {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: var(--sidebar-w);
+        height: var(--top-bar-h);
+        z-index: 201;
+    }
+    /* Backdrop for tap-outside-to-close */
+    html[data-sidebar="expanded"]::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: rgb(0 0 0 / 0.4);
+        z-index: 150;
+        animation: fade-in var(--t-base);
+    }
+
+    /* Tighter padding on small screens */
+    .header  { padding: 0 var(--space-3) 0 var(--space-3); gap: var(--space-2); }
+    .content { padding: var(--space-3); }
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ── Sidebar collapsed: trim brand ────────────────────────────── */
+html[data-sidebar="collapsed"] .brand-name,
+html[data-sidebar="collapsed"] .brand-version { display: none; }
+html[data-sidebar="collapsed"] .brand {
+    justify-content: center;
+    padding: 0;
+    gap: 0;
+}

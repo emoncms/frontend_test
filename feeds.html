@@ -1,0 +1,393 @@
+
+
+<div id="feed-app">
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- Sticky Toolbar                                             -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <div class="feeds-toolbar" id="feeds-toolbar">
+
+        <!-- Expand / collapse all -->
+        <button class="btn btn-ghost btn-sm btn-icon-only"
+                @click="toggleExpandAll"
+                :title="allExpanded ? 'Collapse all' : 'Expand all'">
+            <span class="icon" :class="allExpanded ? 'icon-contract' : 'icon-expand'" aria-hidden="true"></span>
+        </button>
+
+        <!-- Select all -->
+        <label class="check" style="margin:0" title="Select all feeds">
+            <input type="checkbox"
+                   :checked="allVisibleSelected"
+                   v-indeterminate="someVisibleSelected"
+                   @change="toggleSelectAll($event.target.checked)">
+        </label>
+
+        <!-- Bulk action strip — shown when any feed is selected -->
+        <template v-if="selectedCount > 0">
+            <div style="width:1px;height:20px;background:var(--border-strong);margin:0 2px;flex-shrink:0"></div>
+            <span class="badge badge-info" style="gap:6px">
+                {{ selectedCount }} selected
+            </span>
+            <button class="btn btn-ghost btn-sm" title="Edit selected">
+                <span class="icon icon-edit" aria-hidden="true"></span> Edit
+            </button>
+            <button class="btn btn-ghost btn-sm" title="Download selected">
+                <span class="icon icon-download" aria-hidden="true"></span> Download
+            </button>
+            <button class="btn btn-ghost btn-sm" title="View in graph">
+                <span class="icon icon-eye" aria-hidden="true"></span> Graph
+            </button>
+            <button class="btn btn-danger btn-sm" title="Delete selected">
+                <span class="icon icon-trash" aria-hidden="true"></span> Delete
+            </button>
+            <button class="btn btn-ghost btn-sm btn-icon-only" @click="clearSelection" title="Clear selection">
+                <span class="icon icon-x" aria-hidden="true"></span>
+            </button>
+        </template>
+
+        <!-- Spacer -->
+        <div style="flex:1 1 auto"></div>
+
+        <!-- Filter -->
+        <div class="input-with-icon" style="flex:0 1 220px">
+            <span class="icon icon-search" aria-hidden="true"></span>
+            <input class="input" type="search" v-model="filter"
+                   placeholder="Filter feeds…" aria-label="Filter feeds"
+                   style="height:30px;font-size:var(--fs-sm)">
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- Node groups                                                -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <div class="card-list-grid feed-list-grid">
+
+        <!-- Column labels -->
+        <div class="grid-col-header">
+            <div class="grid-cell"></div>
+            <div class="grid-cell">Name</div>
+            <div class="grid-cell"></div>
+            <div class="grid-cell">Engine</div>
+            <div class="grid-cell num">Size</div>
+            <div class="grid-cell num">Value</div>
+            <div class="grid-cell num">Updated</div>
+        </div>
+
+        <!-- Empty state when filter matches nothing -->
+        <div v-if="filteredNodes.length === 0" class="alert alert-info" style="grid-column: 1 / -1">
+            <span class="alert-icon"><span class="icon icon-search" aria-hidden="true"></span></span>
+            <div>
+                <p class="alert-title">No feeds match "{{ filter }}"</p>
+                <p class="alert-body">Try a different search term or <button class="btn btn-ghost btn-sm" @click="filter=''" style="height:auto;padding:0;text-decoration:underline">clear the filter</button>.</p>
+            </div>
+        </div>
+
+        <!-- One .card-grid per node -->
+        <div v-for="{node, feeds} in filteredNodes" :key="node.id"
+             class="card-grid">
+
+            <!-- Node header: flex bar spanning all columns -->
+            <div class="feed-node-header"
+                 @click="node.expanded = !node.expanded">
+
+                <!-- Chevron -->
+                <span class="icon"
+                      :class="node.expanded ? 'icon-chevron-down' : 'icon-chevron-right'"
+                      style="color:var(--text-faint)"
+                      aria-hidden="true"></span>
+
+                <!-- Node select-all checkbox -->
+                <div @click.stop style="display:contents">
+                    <label class="check" style="margin:0" :title="'Select all feeds in ' + node.name">
+                        <input type="checkbox"
+                               :checked="isNodeFullySelected(node, feeds)"
+                               v-indeterminate="isNodePartiallySelected(node, feeds)"
+                               @change="toggleNodeFeeds(feeds, $event.target.checked)">
+                    </label>
+                </div>
+
+                <!-- Node name -->
+                <span style="font-size:var(--fs-sm);font-weight:var(--fw-semibold);color:var(--text-strong)">
+                    {{ node.name }}
+                </span>
+
+                <!-- Node meta: feed count + total size -->
+                <span class="muted" style="font-size:var(--fs-xs)">
+                    {{ node.feeds.length }} feed{{ node.feeds.length !== 1 ? 's' : '' }}
+                    &middot; {{ nodeSize(node.feeds) }}
+                </span>
+
+                <!-- Spacer -->
+                <div style="flex:1 1 auto"></div>
+
+                <!-- Node worst-case update time as a status badge -->
+                <span class="badge" :class="statusBadgeClass(nodeWorstStatus(node.feeds))">
+                    {{ nodeLatestTime(node.feeds) }}
+                </span>
+            </div>
+
+            <!-- Feed rows: collapsible via max-height, aligned via subgrid -->
+            <div class="grid-collapsible" :class="{'is-expanded': node.expanded}">
+
+                <div v-for="feed in feeds" :key="feed.id"
+                     class="grid-row" :class="{'is-selected': selected[feed.id]}"
+                     @click="openGraph(feed)">
+
+                    <!-- Checkbox -->
+                    <div class="grid-cell" @click.stop>
+                        <label class="check" style="margin:0">
+                            <input type="checkbox" v-model="selected[feed.id]">
+                        </label>
+                    </div>
+
+                    <!-- Feed name -->
+                    <div class="grid-cell" style="font-weight:var(--fw-medium);color:var(--text-strong)">
+                        {{ feed.name }}
+                    </div>
+
+                    <!-- Public / private icon -->
+                    <div class="grid-cell center">
+                        <span class="icon"
+                              :class="feed.public ? 'icon-globe' : 'icon-lock'"
+                              :title="feed.public ? 'Public' : 'Private'"
+                              :style="{ color: feed.public ? 'var(--brand)' : 'var(--text-faint)' }">
+                        </span>
+                    </div>
+
+                    <!-- Engine + interval -->
+                    <div class="grid-cell">
+                        <span class="badge-plain">{{ feed.engine }}</span>
+                        <span class="badge-plain" style="margin-left:3px">{{ feed.interval }}</span>
+                    </div>
+
+                    <!-- Size -->
+                    <div class="grid-cell num muted mono" style="font-size:var(--fs-xs)">{{ feed.size }}</div>
+
+                    <!-- Value -->
+                    <div class="grid-cell num mono" style="font-weight:var(--fw-medium)">
+                        <template v-if="feed.value !== null">
+                            {{ feed.value }} <span class="muted" style="font-weight:400">{{ feed.unit }}</span>
+                        </template>
+                        <span v-else class="muted">—</span>
+                    </div>
+
+                    <!-- Updated -->
+                    <div class="grid-cell num">
+                        <span class="badge" :class="statusBadgeClass(feed.status)">{{ feed.time }}</span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- Page footer                                                -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <div class="feeds-page-footer">
+        <button class="btn btn-ghost btn-sm">
+            <span class="icon icon-refresh" aria-hidden="true"></span>
+            Refresh feed sizes
+        </button>
+        <div style="flex:1 1 auto"></div>
+        <button class="btn btn-ghost btn-sm">
+            <span class="icon icon-upload" aria-hidden="true"></span>
+            Import data
+        </button>
+        <button class="btn btn-primary btn-sm">
+            <span class="icon icon-plus" aria-hidden="true"></span>
+            New feed
+        </button>
+    </div>
+
+</div><!-- #feed-app -->
+
+<script>
+(function () {
+    'use strict';
+
+    const { createApp } = Vue;
+
+    /* ── Sample data ──────────────────────────────────────────── */
+    const NODES = [
+        {
+            id: 'house', name: 'House', expanded: true,
+            feeds: [
+                { id:  1, name: 'house_power',        public: true,  engine: 'PHPFINA', interval: '10s', size: '8.4 MB',  value: '1,284', unit: 'W',   status: 'live',  time: '2s ago'  },
+                { id:  2, name: 'house_energy_today',  public: false, engine: 'PHPFINA', interval: '10s', size: '8.4 MB',  value: '18.4',  unit: 'kWh', status: 'live',  time: '2s ago'  },
+                { id:  3, name: 'indoor_temp',         public: false, engine: 'PHPFINA', interval: '30s', size: '2.1 MB',  value: '21.4',  unit: '°C',  status: 'live',  time: '15s ago' },
+            ],
+        },
+        {
+            id: 'solar', name: 'Solar', expanded: true,
+            feeds: [
+                { id:  4, name: 'solar_power',        public: true,  engine: 'PHPFINA', interval: '10s', size: '8.4 MB',  value: '412',   unit: 'W',   status: 'live',  time: '2s ago'  },
+                { id:  5, name: 'solar_energy_today', public: false, engine: 'PHPFINA', interval: '10s', size: '8.4 MB',  value: '6.2',   unit: 'kWh', status: 'live',  time: '2s ago'  },
+            ],
+        },
+        {
+            id: 'heatpump', name: 'Heat Pump', expanded: true,
+            feeds: [
+                { id:  6, name: 'hp_elec_power', public: false, engine: 'PHPFINA', interval: '10s', size: '4.2 MB',  value: '2,100', unit: 'W',  status: 'live',  time: '5s ago'  },
+                { id:  7, name: 'hp_heat_power', public: false, engine: 'PHPFINA', interval: '10s', size: '4.2 MB',  value: '6,840', unit: 'W',  status: 'live',  time: '5s ago'  },
+                { id:  8, name: 'hp_dhw_temp',   public: false, engine: 'PHPFINA', interval: '30s', size: '2.2 MB',  value: '52.3',  unit: '°C', status: 'stale', time: '14m ago' },
+                { id:  9, name: 'hp_cop',        public: false, engine: 'PHPFINA', interval: '10s', size: '0.4 MB',  value: null,    unit: '',   status: 'error', time: '3h ago'  },
+            ],
+        },
+        {
+            id: 'grid', name: 'Grid', expanded: true,
+            feeds: [
+                { id: 10, name: 'grid_import',     public: true,  engine: 'PHPTS',   interval: 'var', size: '28.1 MB', value: '872',  unit: 'W',   status: 'live', time: '3s ago' },
+                { id: 11, name: 'grid_export',     public: false, engine: 'PHPTS',   interval: 'var', size: '28.1 MB', value: '0',    unit: 'W',   status: 'live', time: '3s ago' },
+                { id: 12, name: 'grid_import_kwh', public: false, engine: 'PHPFINA', interval: '10s', size: '8.4 MB',  value: '47.2', unit: 'kWh', status: 'live', time: '3s ago' },
+            ],
+        },
+        {
+            id: 'battery', name: 'Battery', expanded: true,
+            feeds: [
+                { id: 13, name: 'battery_soc',   public: false, engine: 'PHPFINA', interval: '10s', size: '8.4 MB', value: '78',   unit: '%', status: 'stale', time: '12m ago' },
+                { id: 14, name: 'battery_power', public: false, engine: 'PHPFINA', interval: '10s', size: '8.4 MB', value: '−320', unit: 'W', status: 'stale', time: '12m ago' },
+            ],
+        },
+    ];
+
+    /* ── Vue app ──────────────────────────────────────────────── */
+    createApp({
+
+        /* Custom directive: set the indeterminate DOM property    */
+        /* (not settable via HTML attribute, must use JS property) */
+        directives: {
+            indeterminate: {
+                mounted(el, { value }) { el.indeterminate = !!value; },
+                updated(el, { value }) { el.indeterminate = !!value; },
+            },
+        },
+
+        data() {
+            return {
+                filter:   '',
+                selected: {}, // { [feedId]: boolean }
+                nodes:    NODES,
+            };
+        },
+
+        computed: {
+            /* Nodes (and their feeds) that pass the current filter */
+            filteredNodes() {
+                const q = this.filter.trim().toLowerCase();
+                if (!q) return this.nodes.map(node => ({ node, feeds: node.feeds }));
+                return this.nodes
+                    .map(node => ({
+                        node,
+                        feeds: node.feeds.filter(f =>
+                            f.name.toLowerCase().includes(q) ||
+                            node.name.toLowerCase().includes(q)
+                        ),
+                    }))
+                    .filter(({ feeds }) => feeds.length > 0);
+            },
+
+            /* Count of currently selected feeds */
+            selectedCount() {
+                return Object.values(this.selected).filter(Boolean).length;
+            },
+
+            /* True when every visible feed is selected */
+            allVisibleSelected() {
+                const all = this.filteredNodes.flatMap(({ feeds }) => feeds);
+                return all.length > 0 && all.every(f => this.selected[f.id]);
+            },
+
+            /* True when some (but not all) visible feeds are selected */
+            someVisibleSelected() {
+                const all = this.filteredNodes.flatMap(({ feeds }) => feeds);
+                const n   = all.filter(f => this.selected[f.id]).length;
+                return n > 0 && n < all.length;
+            },
+
+            /* True when every node is expanded */
+            allExpanded() {
+                return this.nodes.every(n => n.expanded);
+            },
+        },
+
+        methods: {
+            /* Map status string → badge modifier class */
+            statusBadgeClass(status) {
+                return { live: 'badge-ok', stale: 'badge-warn', error: 'badge-error' }[status] || 'badge-muted';
+            },
+
+            /* Worst status across a set of feeds: error > stale > live */
+
+            nodeWorstStatus(feeds) {
+                if (feeds.some(f => f.status === 'error')) return 'error';
+                if (feeds.some(f => f.status === 'stale')) return 'stale';
+                return 'live';
+            },
+
+            /* Sum of feed sizes in MB */
+            nodeSize(feeds) {
+                const mb = feeds.reduce((sum, f) => sum + (parseFloat(f.size) || 0), 0);
+                return mb.toFixed(1) + ' MB';
+            },
+
+            /* Timestamp of the worst-status feed in the node */
+            nodeLatestTime(feeds) {
+                const worst = this.nodeWorstStatus(feeds);
+                return (feeds.find(f => f.status === worst) || feeds[0] || {}).time || '';
+            },
+
+            /* Node checkbox helpers */
+            isNodeFullySelected(node, feeds) {
+                return feeds.length > 0 && feeds.every(f => this.selected[f.id]);
+            },
+            isNodePartiallySelected(node, feeds) {
+                const n = feeds.filter(f => this.selected[f.id]).length;
+                return n > 0 && n < feeds.length;
+            },
+
+            /* Toggle all feeds within a node */
+            toggleNodeFeeds(feeds, checked) {
+                feeds.forEach(f => { this.selected[f.id] = checked; });
+            },
+
+            /* Toggle all visible feeds */
+            toggleSelectAll(checked) {
+                this.filteredNodes
+                    .flatMap(({ feeds }) => feeds)
+                    .forEach(f => { this.selected[f.id] = checked; });
+            },
+
+            /* Clear entire selection */
+            clearSelection() {
+                this.selected = {};
+            },
+
+            /* Toggle all nodes expanded / collapsed */
+            toggleExpandAll() {
+                const expand = !this.allExpanded;
+                this.nodes.forEach(n => { n.expanded = expand; });
+            },
+
+            /* Placeholder: navigate to graph for a feed */
+            openGraph(feed) {
+                console.log('Open graph:', feed.name);
+            },
+        },
+
+        mounted() {
+            /* Sticky shadow: add .is-stuck when toolbar reaches top */
+            const toolbar   = document.getElementById('feeds-toolbar');
+            const sentinel  = document.createElement('div');
+            sentinel.style.cssText = 'height:1px;pointer-events:none';
+            toolbar.before(sentinel);
+            new IntersectionObserver(
+                ([e]) => toolbar.classList.toggle('is-stuck', e.intersectionRatio < 1),
+                { threshold: [1] }
+            ).observe(sentinel);
+        },
+
+    }).mount('#feed-app');
+
+})();
+</script>

@@ -1,0 +1,110 @@
+/* ============================================================== */
+/* Design tokens — v2 (sidebar-led layout)                        */
+/* ============================================================== */
+
+:root {
+    /* ── Typography scale ─────────────────────────────────────── */
+    --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+    --fs-xs:   0.75rem;
+    --fs-sm:   0.8125rem;
+    --fs-base: 0.9375rem;
+    --fs-md:   1rem;
+    --fs-lg:   1.125rem;
+    --fs-xl:   1.25rem;
+    --fs-2xl:  1.5rem;
+    --fs-3xl:  1.75rem;
+
+    --fw-regular: 400;
+    --fw-medium:  500;
+    --fw-semibold: 600;
+    --fw-bold:    700;
+
+    --lh-tight: 1.25;
+    --lh-base:  1.5;
+
+    /* ── Spacing scale ────────────────────────────────────────── */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
+
+    /* ── Radii ────────────────────────────────────────────────── */
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+    --radius-full: 9999px;
+
+    /* ── Shadows ──────────────────────────────────────────────── */
+    --shadow-soft:    0 1px 2px rgb(0 0 0 / 0.04), 0 1px 3px rgb(0 0 0 / 0.06);
+    --shadow-popover: 0 8px 24px rgb(0 0 0 / 0.20);
+    --shadow-rail:    1px 0 0 rgb(0 0 0 / 0.10);
+
+    /* ── Motion ───────────────────────────────────────────────── */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --t-fast:   120ms;
+    --t-base:   200ms;
+    --t-slow:   300ms;
+
+    /* ── Layout geometry ──────────────────────────────────────── */
+    --top-bar-h:    48px;
+    --sidebar-w:    260px;
+    --sidebar-w-collapsed: 64px;
+    --footer-h:     40px;
+
+    /* ── Brand colour: Emoncms blue ───────────────────────────── */
+    /* Slightly desaturated and unified into oklch for consistent  */
+    /* tonal control across light/dark.                            */
+    --brand:        oklch(0.62 0.10 230);
+    --brand-strong: oklch(0.55 0.11 230);
+    --brand-soft:   oklch(0.62 0.10 230 / 0.12);
+    --brand-fg:     #fff;
+
+    /* ── Surface palette: dark (default) ──────────────────────── */
+    --bg-body:      #1a1c20;
+    --bg-sidebar:   #16181c;
+    --bg-card:      #20232a;
+    --bg-elevated:  #282b32;
+
+    --border:       rgb(255 255 255 / 0.08);
+    --border-strong: rgb(255 255 255 / 0.14);
+
+    --text:         rgb(255 255 255 / 0.90);
+    --text-strong:  #fff;
+    --text-muted:   rgb(255 255 255 / 0.55);
+    --text-faint:   rgb(255 255 255 / 0.35);
+
+    --hover-bg:     rgb(255 255 255 / 0.05);
+    --active-bg:    rgb(255 255 255 / 0.08);
+
+    --accent:        var(--brand);
+    --accent-soft:   var(--brand-soft);
+}
+
+/* Light colour-mode ─────────────────────────────────────────────── */
+html.color-mode-light {
+    color-scheme: light;
+
+    --bg-body:      #fbfbfc;
+    --bg-sidebar:   #f5f6f8;
+    --bg-card:      #fff;
+    --bg-elevated:  #fff;
+
+    --border:       rgb(0 0 0 / 0.07);
+    --border-strong: rgb(0 0 0 / 0.14);
+
+    --text:         #1a1c20;
+    --text-strong:  #000;
+    --text-muted:   rgb(0 0 0 / 0.55);
+    --text-faint:   rgb(0 0 0 / 0.40);
+
+    --hover-bg:     rgb(0 0 0 / 0.04);
+    --active-bg:    rgb(0 0 0 / 0.06);
+
+    --shadow-popover: 0 8px 24px rgb(0 0 0 / 0.10);
+    --shadow-rail:    1px 0 0 rgb(0 0 0 / 0.06);
+}

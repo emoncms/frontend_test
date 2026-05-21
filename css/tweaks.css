@@ -1,0 +1,165 @@
+/* ============================================================== */
+/* Tweaks panel — floating designer dock                          */
+/* ============================================================== */
+
+.tweaks-panel {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    width: 280px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-popover);
+    z-index: 9999;
+    font-family: var(--font-sans);
+    font-size: var(--fs-sm);
+    color: var(--text);
+    display: none;
+    user-select: none;
+}
+.tweaks-panel[data-open="true"] { display: block; }
+
+.tweaks-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    font-weight: var(--fw-semibold);
+}
+.tweaks-header .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--brand);
+    margin-right: 6px;
+}
+
+.tweaks-close {
+    background: transparent;
+    border: 0;
+    color: var(--text-muted);
+    font-size: 18px;
+    line-height: 1;
+    padding: 4px 8px;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+}
+.tweaks-close:hover { background: var(--hover-bg); color: var(--text-strong); }
+
+.tweaks-body {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.tweak-section h3 {
+    margin: 0 0 8px;
+    font-size: 11px;
+    font-weight: var(--fw-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+}
+
+.tweak-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+.tweak-options-4 { grid-template-columns: repeat(2, 1fr); }
+.tweak-options button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 4px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-family: inherit;
+    font-weight: var(--fw-medium);
+    cursor: pointer;
+    transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+.tweak-options button:hover {
+    background: var(--hover-bg);
+    color: var(--text-strong);
+}
+.tweak-options button.active {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+    color: var(--brand);
+}
+
+/* Brand-intensity swatches */
+.tweak-swatch {
+    width: 30px;
+    height: 18px;
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+.tweak-swatch-subtle  { background: oklch(0.68 0.07 232); }
+.tweak-swatch-normal  { background: oklch(0.62 0.10 230); }
+.tweak-swatch-vibrant { background: oklch(0.54 0.18 245); }
+
+/* Top-bar mini previews */
+.tweak-preview {
+    width: 44px;
+    height: 26px;
+    border-radius: 3px;
+    background: var(--bg-card);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+    position: relative;
+    overflow: hidden;
+}
+.tweak-preview-zone::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 14px;
+    background: var(--brand);
+}
+.tweak-preview-zone::after {
+    content: "";
+    position: absolute;
+    top: 0; left: 14px; right: 0; height: 8px;
+    background: var(--text-faint);
+}
+.tweak-preview-full::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 9px;
+    background: var(--brand);
+}
+.tweak-preview-accent::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 9px;
+    background: var(--bg-elevated);
+}
+.tweak-preview-accent::after {
+    content: "";
+    position: absolute;
+    top: 8px; left: 0; right: 0; height: 2px;
+    background: var(--brand);
+}
+.tweak-preview-split::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 14px;
+    background: var(--brand-strong);
+}
+.tweak-preview-split::after {
+    content: "";
+    position: absolute;
+    top: 0; left: 14px; right: 0; height: 9px;
+    background: var(--brand);
+}
